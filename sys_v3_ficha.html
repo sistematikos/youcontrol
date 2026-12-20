@@ -162,6 +162,30 @@
             background: var(--blue-electric-hover);
             box-shadow: 0 6px 14px rgba(30, 64, 175, 0.35);
         }
+
+        .acciones-ficha {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-delete {
+            background: #DC2626;
+            color: white;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: not-allowed;
+            opacity: 0.5;
+            transition: all 0.2s ease;
+        }
+
+        .btn-delete:not(:disabled):hover {
+            background: #B91C1C;
+        }
         
         #lista-resultados { 
             position: absolute; 
@@ -238,9 +262,15 @@
                 </section>
             </div>
             
-            <button class="btn-save" onclick="window.guardarProducto()">
-                <i class="fas fa-save mr-1"></i> GUARDAR PRODUCTO (F9)
-            </button>
+            <div class="acciones-ficha">
+                <button class="btn-save" style="flex: 1; min-width: 220px;" onclick="window.guardarProducto()">
+                    <i class="fas fa-save mr-1"></i> GUARDAR PRODUCTO (F9)
+                </button>
+                <button id="btn-eliminar-prod" type="button" class="btn-delete" disabled onclick="window.eliminarProductoActual()">
+                    <i class="fas fa-trash"></i> ELIMINAR
+                </button>
+            </div>
+            <p id="aviso-dependencias-prod" style="font-size: 0.8rem; color: #64748B; margin: 10px 0 0 0;"></p>
         </div>
     </main>
 
