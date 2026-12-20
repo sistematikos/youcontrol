@@ -311,8 +311,8 @@
 
             <div class="grid-form">
                 <div>
-                    <label for="inputNombre">Nombre del usuario</label>
-                    <input type="text" id="inputNombre" placeholder="Ej. Caja Principal / Carlos">
+                    <label for="inputNombre">Nombre del usuario (será su ID)</label>
+                    <input type="text" id="inputNombre" placeholder="Ej. caja_principal o carlos">
                 </div>
                 <div>
                     <label for="inputPin">PIN / Clave (opcional)</label>
@@ -365,7 +365,7 @@
                     <h4>General (Acceso Restringido)</h4>
                     <ul>
                         <li>Enfocado en operación diaria (ventas/caja y atención).</li>
-                        <li>No accede a módulos administrativos, reportes globales ni eliminación de códigos.</li>
+                        <li>No accede a tickera, perfiles ni eliminación de códigos.</li>
                     </ul>
                 </div>
             </div>
@@ -374,7 +374,7 @@
 
     <script type="module">
         import { db } from './js/firebase-config.js';
-        import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         const EMPRESA_ID = (localStorage.getItem('youcontrol_empresa_id') || '').trim();
         let editandoId = null;
@@ -382,6 +382,16 @@
 
         if (!EMPRESA_ID) {
             window.location.href = 'index.html';
+        }
+
+        function normalizarNombreId(nombre) {
+            return (nombre || '')
+                .trim()
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/\s+/g, '_')
+                .replace(/[^a-z0-9_-]/g, '');
         }
 
         function obtenerRolActivo() {
@@ -424,7 +434,8 @@
                     return `
                         <div class="user-row">
                             <div class="user-main">
-                                <strong>${u.nombre || 'Sin nombre'}</strong>
+                                <strong>${u.nombre || u.id}</strong>
+                                <span style="font-size: 0.75rem; color: var(--text-muted);">ID: ${u.id}</span>
                                 <span class="rol-tag ${badgeRol}">${rol}</span>
                                 <span class="estado-tag ${badgeEstado}">${activo ? 'Activo' : 'Inactivo'}</span>
                                 ${u.pin ? `<span style="font-size: 0.78rem; color: var(--text-muted);">PIN: ****</span>` : ''}
@@ -469,22 +480,51 @@
                 return;
             }
 
+            const nuevoId = normalizarNombreId(nombre);
+            if (!nuevoId) {
+                alert("Usa un nombre válido con letras o números.");
+                return;
+            }
+
             try {
                 if (editandoId) {
-                    await updateDoc(doc(db, 'usuarios', EMPRESA_ID, 'usuarios', editandoId), {
-                        nombre,
-                        pin,
-                        rol
-                    });
+                    if (editandoId === nuevoId) {
+                        await updateDoc(doc(db, 'usuarios', EMPRESA_ID, 'usuarios', editandoId), {
+                            nombre,
+                            pin,
+                            rol
+                        });
+                    } else {
+                        const existente = await getDoc(doc(db, 'usuarios', EMPRESA_ID, 'usuarios', nuevoId));
+                        if (existente.exists()) {
+                            alert("Ya existe un usuario con ese nombre.");
+                            return;
+                        }
+                        const anteriorSnap = await getDoc(doc(db, 'usuarios', EMPRESA_ID, 'usuarios', editandoId));
+                        const activoAnterior = anteriorSnap.exists() ? (anteriorSnap.data().activo !== false) : true;
+
+                        await setDoc(doc(db, 'usuarios', EMPRESA_ID, 'usuarios', nuevoId), {
+                            nombre,
+                            pin,
+                            rol,
+                            activo: activoAnterior
+                        });
+                        await deleteDoc(doc(db, 'usuarios', EMPRESA_ID, 'usuarios', editandoId));
+                    }
                     alert("Usuario actualizado correctamente.");
                 } else {
-                    await addDoc(collection(db, 'usuarios', EMPRESA_ID, 'usuarios'), {
+                    const existente = await getDoc(doc(db, 'usuarios', EMPRESA_ID, 'usuarios', nuevoId));
+                    if (existente.exists()) {
+                        alert("Ya existe un usuario con ese nombre.");
+                        return;
+                    }
+                    await setDoc(doc(db, 'usuarios', EMPRESA_ID, 'usuarios', nuevoId), {
                         nombre,
                         pin,
                         rol,
                         activo: true
                     });
-                    alert("Usuario creado correctamente.");
+                    alert(`Usuario "${nombre}" guardado con ID "${nuevoId}".`);
                 }
 
                 window.cancelarEdicion();
@@ -499,7 +539,7 @@
             if (!u) return;
 
             editandoId = u.id;
-            document.getElementById('inputNombre').value = u.nombre || '';
+            document.getElementById('inputNombre').value = u.nombre || u.id;
             document.getElementById('inputPin').value = u.pin || '';
             document.getElementById('selectRol').value = (u.rol || 'general').toLowerCase();
             document.getElementById('tituloFormulario').textContent = 'Editar Perfil / Usuario';
@@ -523,7 +563,7 @@
             if (!u) return;
 
             if (u.pin) {
-                const pinIngresado = prompt(`Ingresa el PIN para ${u.nombre}:`);
+                const pinIngresado = prompt(`Ingresa el PIN para ${u.nombre || u.id}:`);
                 if (pinIngresado === null) return;
                 if (pinIngresado.trim() !== String(u.pin).trim()) {
                     alert("PIN incorrecto.");
@@ -532,10 +572,10 @@
             }
 
             const rol = (u.rol || 'general').toLowerCase();
-            localStorage.setItem('youcontrol_usuario_nombre', u.nombre || 'Usuario');
+            localStorage.setItem('youcontrol_usuario_nombre', u.nombre || u.id);
             localStorage.setItem('youcontrol_usuario_rol', rol);
             actualizarBadgeSesion();
-            alert(`Perfil activo cambiado a: ${u.nombre} (${rol.toUpperCase()})`);
+            alert(`Perfil activo cambiado a: ${u.nombre || u.id} (${rol.toUpperCase()})`);
         };
 
         window.alternarEstado = async function(id, estadoActual) {
@@ -559,7 +599,7 @@
                 return;
             }
             const u = usuariosCache.find(item => item.id === id);
-            if (!confirm(`¿Eliminar el usuario "${u?.nombre || 'seleccionado'}"?`)) return;
+            if (!confirm(`¿Eliminar el usuario "${u?.nombre || id}"?`)) return;
 
             try {
                 await deleteDoc(doc(db, 'usuarios', EMPRESA_ID, 'usuarios', id));
