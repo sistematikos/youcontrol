@@ -57,8 +57,20 @@
             e.preventDefault();
             if (confirm("¿Estás seguro de que deseas cerrar sesión?")) {
                 localStorage.removeItem('youcontrol_empresa_id');
+                localStorage.removeItem('youcontrol_usuario_rol');
+                localStorage.removeItem('youcontrol_usuario_nombre');
                 window.location.href = "index.html";
             }
+        }
+
+        function abrirConfigPerfiles(e) {
+            e.preventDefault();
+            const rolActual = (localStorage.getItem('youcontrol_usuario_rol') || 'admin').toLowerCase();
+            if (rolActual !== 'admin') {
+                alert("Solo un usuario con perfil Admin puede acceder a la configuración de perfiles.");
+                return;
+            }
+            window.location.href = "sys_config_perfil.html";
         }
     </script>
 </head>
@@ -86,6 +98,13 @@
             <i class="fas fa-print"></i>
             <h3>Configuración de Tickera</h3>
             <p>Selecciona el ancho de papel térmico (80mm o 58mm).</p>
+        </a>
+
+        <!-- Perfiles y Usuarios -->
+        <a href="sys_config_perfil.html" class="card" onclick="abrirConfigPerfiles(event)">
+            <i class="fas fa-users-gear"></i>
+            <h3>Perfiles y Usuarios</h3>
+            <p>Crear y configurar perfiles Admin o General.</p>
         </a>
 
         <!-- Botón / Tarjeta de Cerrar Sesión -->
