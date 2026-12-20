@@ -317,7 +317,7 @@
                 <i class="fas fa-bars"></i>
             </button>
             <ul class="nav-menu" id="navMenu">
-                <li class="nav-item" data-modulo="inventario">
+                <li class="nav-item">
                     <a href="#" class="nav-link"><i class="fas fa-boxes-stacked"></i> Inventario <i class="fas fa-chevron-down" style="font-size: 0.6rem;"></i></a>
                     <ul class="dropdown-menu">
                         <li class="dropdown-item"><a href="sys_v1_inv.html"><i class="fas fa-box"></i> Ver Inventario</a></li>
@@ -327,7 +327,7 @@
                         <li class="dropdown-item"><a href="sys_v1_dep.html"><i class="fas fa-sitemap"></i> Departamentos</a></li>
                     </ul>
                 </li>
-                <li class="nav-item" data-modulo="ventas">
+                <li class="nav-item">
                     <a href="#" class="nav-link"><i class="fas fa-shopping-cart"></i> Ventas <i class="fas fa-chevron-down" style="font-size: 0.6rem;"></i></a>
                     <ul class="dropdown-menu">
                         <li class="dropdown-item"><a href="sys_v1_vt.html"><i class="fas fa-cash-register"></i> Ventas (POS)</a></li>
@@ -335,14 +335,14 @@
                         <li class="dropdown-item"><a href="sys_v5_cxc.html"><i class="fas fa-file-invoice-dollar"></i> Cuentas por Cobrar</a></li>
                     </ul>
                 </li>
-                <li class="nav-item" data-modulo="compras">
+                <li class="nav-item">
                     <a href="#" class="nav-link"><i class="fas fa-cart-shopping"></i> Compras <i class="fas fa-chevron-down" style="font-size: 0.6rem;"></i></a>
                     <ul class="dropdown-menu">
                         <li class="dropdown-item"><a href="sys_v3_comp.html"><i class="fas fa-cart-plus"></i> Entrada / Compras</a></li>
                         <li class="dropdown-item"><a href="sys_v2_prov.html"><i class="fas fa-truck-field"></i> Proveedores</a></li>
                     </ul>
                 </li>
-                <li class="nav-item" data-modulo="reportes">
+                <li class="nav-item">
                     <a href="#" class="nav-link"><i class="fas fa-chart-line"></i> Reportes y Control <i class="fas fa-chevron-down" style="font-size: 0.6rem;"></i></a>
                     <ul class="dropdown-menu">
                         <li class="dropdown-item"><a href="sys_v4_reportes.html"><i class="fas fa-chart-bar"></i> Estadísticas Generales</a></li>
@@ -350,8 +350,13 @@
                         <li class="dropdown-item"><a href="#" id="btn-catalogo"><i class="fas fa-store"></i> Catálogo Digital</a></li>
                     </ul>
                 </li>
-                <li class="nav-item" data-modulo="configuracion">
-                    <a href="sys_config.html" class="nav-link"><i class="fas fa-cog"></i> Configuración</a>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-cog"></i> Configuración <i class="fas fa-chevron-down" style="font-size: 0.6rem;"></i></a>
+                    <ul class="dropdown-menu">
+                        <li class="dropdown-item"><a href="sys_config.html"><i class="fas fa-sliders"></i> Panel Configuración</a></li>
+                        <li class="dropdown-item" data-restringido-general="true"><a href="config_tickera.html"><i class="fas fa-print"></i> Configurar Tickera</a></li>
+                        <li class="dropdown-item" data-restringido-general="true"><a href="sys_config_perfil.html"><i class="fas fa-users-gear"></i> Perfiles</a></li>
+                    </ul>
                 </li>
             </ul>
         </div>
@@ -429,14 +434,10 @@
                 badge.classList.toggle('general', rol !== 'admin');
             }
 
-            // Si el perfil es "general", ocultar módulos restringidos del menú superior
+            // Solo oculta Configurar Tickera y Perfiles para el perfil "general"
             if (rol !== 'admin') {
-                const modulosRestringidos = ['inventario', 'compras', 'reportes', 'configuracion'];
-                document.querySelectorAll('.nav-item[data-modulo]').forEach(item => {
-                    const mod = item.getAttribute('data-modulo');
-                    if (modulosRestringidos.includes(mod)) {
-                        item.style.display = 'none';
-                    }
+                document.querySelectorAll('[data-restringido-general="true"]').forEach(el => {
+                    el.style.display = 'none';
                 });
             }
         }
