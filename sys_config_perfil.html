@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PERFILES Y USUARIOS | You Control</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #002A54;
+            --bg: #F1F5F9;
+            --border: #E2E8F0;
+            --text-dark: #0F172A;
+            --text-muted: #64748B;
+            --sky: #0284C7;
+            --blue-electric: #1E40AF;
+            --blue-electric-hover: #1D4ED8;
+            --emerald: #10B981;
+            --danger: #DC2626;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg);
+            margin: 0;
+            padding: 0;
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar-sistema {
+            background: var(--primary-dark);
+            width: 100%;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            width: 92%;
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 65px;
+        }
+
+        .nav-logo {
+            color: #FFFFFF;
+            font-weight: 700;
+            font-size: 1.15rem;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-logo i { color: #38BDF8; }
+
+        .btn-back {
+            background: rgba(255, 255, 255, 0.1);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #38BDF8;
+        }
+
+        .main-wrapper {
+            max-width: 1000px;
+            width: 92%;
+            margin: 25px auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: #FFFFFF;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            border: 1px solid var(--border);
+        }
+
+        .card-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title i { color: var(--sky); }
+
+        .badge-sesion {
+            background: #E0F2FE;
+            color: #0369A1;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .grid-form {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr auto;
+            gap: 14px;
+            align-items: end;
+        }
+
+        label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.88rem;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--sky);
+        }
+
+        .btn-guardar {
+            background: var(--blue-electric);
+            color: #FFFFFF;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+
+        .btn-guardar:hover {
+            background: var(--blue-electric-hover);
+        }
+
+        .btn-cancelar {
+            background: #E2E8F0;
+            color: #1E293B;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.82rem;
+            cursor: pointer;
+            display: none;
+        }
+
+        .user-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #F8FAFC;
+            margin-bottom: 10px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .user-main {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .rol-tag {
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .rol-admin { background: #DBEAFE; color: #1D4ED8; }
+        .rol-general { background: #E2E8F0; color: #334155; }
+
+        .estado-tag {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .estado-activo { background: #D1FAE5; color: #065F46; }
+        .estado-inactivo { background: #FEE2E2; color: #991B1B; }
+
+        .user-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-sm {
+            border: none;
+            border-radius: 7px;
+            padding: 7px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-activar { background: var(--emerald); color: #FFFFFF; }
+        .btn-editar { background: #E0F2FE; color: #0369A1; }
+        .btn-toggle { background: #FEF3C7; color: #92400E; }
+        .btn-borrar { background: #FEE2E2; color: var(--danger); }
+
+        .resumen-perfiles {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 8px;
+        }
+
+        .perfil-box {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            background: #F8FAFC;
+        }
+
+        .perfil-box h4 {
+            margin: 0 0 8px 0;
+            font-size: 0.92rem;
+        }
+
+        .perfil-box ul {
+            margin: 0;
+            padding-left: 18px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .grid-form { grid-template-columns: 1fr; }
+            .resumen-perfiles { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body oncontextmenu="return false">
+
+    <nav class="navbar-sistema">
+        <div class="nav-container">
+            <a href="sys_config.html" class="btn-back">
+                <i class="fas fa-arrow-left"></i> Volver a Configuración
+            </a>
+            <a href="sys_v1_menu.html" class="nav-logo">
+                <i class="fas fa-chart-pie"></i> YOU CONTROL
+            </a>
+        </div>
+    </nav>
+
+    <main class="main-wrapper">
+        <section class="card">
+            <div class="card-header-flex">
+                <h2 class="card-title">
+                    <i class="fas fa-user-plus"></i> <span id="tituloFormulario">Crear Perfil / Usuario</span>
+                </h2>
+                <span class="badge-sesion" id="badgePerfilActivo">Perfil activo: Cargando...</span>
+            </div>
+
+            <div class="grid-form">
+                <div>
+                    <label for="inputNombre">Nombre del usuario</label>
+                    <input type="text" id="inputNombre" placeholder="Ej. Caja Principal / Carlos">
+                </div>
+                <div>
+                    <label for="inputPin">PIN / Clave (opcional)</label>
+                    <input type="text" id="inputPin" placeholder="Ej. 1234">
+                </div>
+                <div>
+                    <label for="selectRol">Tipo de perfil</label>
+                    <select id="selectRol">
+                        <option value="general">General (Operativo)</option>
+                        <option value="admin">Admin (Acceso Total)</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn-guardar" onclick="window.guardarPerfilUsuario()">
+                        <i class="fas fa-save"></i> <span id="textoBtnGuardar">Guardar</span>
+                    </button>
+                    <button type="button" id="btnCancelarEdicion" class="btn-cancelar" onclick="window.cancelarEdicion()">
+                        Cancelar
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-header-flex">
+                <h2 class="card-title">
+                    <i class="fas fa-users-gear"></i> Usuarios y Perfiles Registrados
+                </h2>
+            </div>
+
+            <div id="contenedorUsuarios">
+                <p style="color: var(--text-muted); font-size: 0.85rem;">Cargando usuarios...</p>
+            </div>
+        </section>
+
+        <section class="card">
+            <h3 class="card-title" style="margin-bottom: 12px;">
+                <i class="fas fa-shield-halved"></i> Alcance de Cada Perfil
+            </h3>
+            <div class="resumen-perfiles">
+                <div class="perfil-box">
+                    <h4>Admin (Acceso Total)</h4>
+                    <ul>
+                        <li>Ve todos los módulos del menú, reportes, costos y configuración.</li>
+                        <li>Crea, edita o elimina perfiles y usuarios.</li>
+                        <li>Puede eliminar códigos en ficha cuando no tengan dependencias.</li>
+                    </ul>
+                </div>
+                <div class="perfil-box">
+                    <h4>General (Acceso Restringido)</h4>
+                    <ul>
+                        <li>Enfocado en operación diaria (ventas/caja y atención).</li>
+                        <li>No accede a módulos administrativos, reportes globales ni eliminación de códigos.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script type="module">
+        import { db } from './js/firebase-config.js';
+        import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const EMPRESA_ID = (localStorage.getItem('youcontrol_empresa_id') || '').trim();
+        let editandoId = null;
+        let usuariosCache = [];
+
+        if (!EMPRESA_ID) {
+            window.location.href = 'index.html';
+        }
+
+        function obtenerRolActivo() {
+            return (localStorage.getItem('youcontrol_usuario_rol') || 'admin').toLowerCase().trim();
+        }
+
+        function actualizarBadgeSesion() {
+            const rol = obtenerRolActivo();
+            const nombre = localStorage.getItem('youcontrol_usuario_nombre') || 'Administrador';
+            const badge = document.getElementById('badgePerfilActivo');
+            if (badge) {
+                badge.textContent = `Perfil activo: ${nombre} (${rol.toUpperCase()})`;
+            }
+        }
+
+        async function cargarPerfiles() {
+            const cont = document.getElementById('contenedorUsuarios');
+            cont.innerHTML = `<p style="color: var(--text-muted); font-size: 0.85rem;">Cargando usuarios...</p>`;
+
+            try {
+                const snap = await getDocs(collection(db, 'usuarios', EMPRESA_ID, 'usuarios'));
+                usuariosCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+                if (usuariosCache.length === 0) {
+                    if (!localStorage.getItem('youcontrol_usuario_rol')) {
+                        localStorage.setItem('youcontrol_usuario_rol', 'admin');
+                        localStorage.setItem('youcontrol_usuario_nombre', 'Administrador');
+                        actualizarBadgeSesion();
+                    }
+                    cont.innerHTML = `<p style="color: var(--text-muted); font-size: 0.85rem;">Aún no hay usuarios creados. Crea el primer usuario en el formulario superior.</p>`;
+                    return;
+                }
+
+                cont.innerHTML = usuariosCache.map(u => {
+                    const rol = (u.rol || 'general').toLowerCase();
+                    const activo = u.activo !== false;
+                    const badgeRol = rol === 'admin' ? 'rol-admin' : 'rol-general';
+                    const badgeEstado = activo ? 'estado-activo' : 'estado-inactivo';
+
+                    return `
+                        <div class="user-row">
+                            <div class="user-main">
+                                <strong>${u.nombre || 'Sin nombre'}</strong>
+                                <span class="rol-tag ${badgeRol}">${rol}</span>
+                                <span class="estado-tag ${badgeEstado}">${activo ? 'Activo' : 'Inactivo'}</span>
+                                ${u.pin ? `<span style="font-size: 0.78rem; color: var(--text-muted);">PIN: ****</span>` : ''}
+                            </div>
+                            <div class="user-actions">
+                                ${activo ? `
+                                    <button type="button" class="btn-sm btn-activar" onclick="window.usarPerfil('${u.id}')">
+                                        <i class="fas fa-check"></i> Usar perfil
+                                    </button>
+                                ` : ''}
+                                <button type="button" class="btn-sm btn-editar" onclick="window.prepararEdicion('${u.id}')">
+                                    <i class="fas fa-pen"></i> Editar
+                                </button>
+                                <button type="button" class="btn-sm btn-toggle" onclick="window.alternarEstado('${u.id}', ${activo})">
+                                    <i class="fas fa-power-off"></i> ${activo ? 'Desactivar' : 'Activar'}
+                                </button>
+                                <button type="button" class="btn-sm btn-borrar" onclick="window.borrarPerfil('${u.id}')">
+                                    <i class="fas fa-trash"></i> Eliminar
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error("Error cargando perfiles:", err);
+                cont.innerHTML = `<p style="color: var(--danger); font-size: 0.85rem;">Error al cargar los usuarios desde Firestore.</p>`;
+            }
+        }
+
+        window.guardarPerfilUsuario = async function() {
+            if (obtenerRolActivo() !== 'admin') {
+                alert("Solo un usuario Admin puede crear o modificar perfiles.");
+                return;
+            }
+
+            const nombre = document.getElementById('inputNombre').value.trim();
+            const pin = document.getElementById('inputPin').value.trim();
+            const rol = document.getElementById('selectRol').value;
+
+            if (!nombre) {
+                alert("Por favor ingresa el nombre del usuario.");
+                return;
+            }
+
+            try {
+                if (editandoId) {
+                    await updateDoc(doc(db, 'usuarios', EMPRESA_ID, 'usuarios', editandoId), {
+                        nombre,
+                        pin,
+                        rol
+                    });
+                    alert("Usuario actualizado correctamente.");
+                } else {
+                    await addDoc(collection(db, 'usuarios', EMPRESA_ID, 'usuarios'), {
+                        nombre,
+                        pin,
+                        rol,
+                        activo: true
+                    });
+                    alert("Usuario creado correctamente.");
+                }
+
+                window.cancelarEdicion();
+                await cargarPerfiles();
+            } catch (err) {
+                alert("Error al guardar usuario: " + err.message);
+            }
+        };
+
+        window.prepararEdicion = function(id) {
+            const u = usuariosCache.find(item => item.id === id);
+            if (!u) return;
+
+            editandoId = u.id;
+            document.getElementById('inputNombre').value = u.nombre || '';
+            document.getElementById('inputPin').value = u.pin || '';
+            document.getElementById('selectRol').value = (u.rol || 'general').toLowerCase();
+            document.getElementById('tituloFormulario').textContent = 'Editar Perfil / Usuario';
+            document.getElementById('textoBtnGuardar').textContent = 'Actualizar';
+            document.getElementById('btnCancelarEdicion').style.display = 'inline-flex';
+            document.getElementById('inputNombre').focus();
+        };
+
+        window.cancelarEdicion = function() {
+            editandoId = null;
+            document.getElementById('inputNombre').value = '';
+            document.getElementById('inputPin').value = '';
+            document.getElementById('selectRol').value = 'general';
+            document.getElementById('tituloFormulario').textContent = 'Crear Perfil / Usuario';
+            document.getElementById('textoBtnGuardar').textContent = 'Guardar';
+            document.getElementById('btnCancelarEdicion').style.display = 'none';
+        };
+
+        window.usarPerfil = function(id) {
+            const u = usuariosCache.find(item => item.id === id);
+            if (!u) return;
+
+            if (u.pin) {
+                const pinIngresado = prompt(`Ingresa el PIN para ${u.nombre}:`);
+                if (pinIngresado === null) return;
+                if (pinIngresado.trim() !== String(u.pin).trim()) {
+                    alert("PIN incorrecto.");
+                    return;
+                }
+            }
+
+            const rol = (u.rol || 'general').toLowerCase();
+            localStorage.setItem('youcontrol_usuario_nombre', u.nombre || 'Usuario');
+            localStorage.setItem('youcontrol_usuario_rol', rol);
+            actualizarBadgeSesion();
+            alert(`Perfil activo cambiado a: ${u.nombre} (${rol.toUpperCase()})`);
+        };
+
+        window.alternarEstado = async function(id, estadoActual) {
+            if (obtenerRolActivo() !== 'admin') {
+                alert("Solo un usuario Admin puede activar o desactivar usuarios.");
+                return;
+            }
+            try {
+                await updateDoc(doc(db, 'usuarios', EMPRESA_ID, 'usuarios', id), {
+                    activo: !estadoActual
+                });
+                await cargarPerfiles();
+            } catch (err) {
+                alert("Error al cambiar estado: " + err.message);
+            }
+        };
+
+        window.borrarPerfil = async function(id) {
+            if (obtenerRolActivo() !== 'admin') {
+                alert("Solo un usuario Admin puede eliminar usuarios.");
+                return;
+            }
+            const u = usuariosCache.find(item => item.id === id);
+            if (!confirm(`¿Eliminar el usuario "${u?.nombre || 'seleccionado'}"?`)) return;
+
+            try {
+                await deleteDoc(doc(db, 'usuarios', EMPRESA_ID, 'usuarios', id));
+                if (editandoId === id) window.cancelarEdicion();
+                await cargarPerfiles();
+            } catch (err) {
+                alert("Error al eliminar usuario: " + err.message);
+            }
+        };
+
+        actualizarBadgeSesion();
+        cargarPerfiles();
+    </script>
+</body>
+</html>
