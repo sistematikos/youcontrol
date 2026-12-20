@@ -1,45 +1,35 @@
 /**
  * YOU CONTROL - SISTEMATIKOS
  * Módulo de Lector de Balanza Inteligente y Códigos Directos (pos-balanza.js)
- * Mantiene la configuración de balanza de 13 dígitos y soporta códigos directos numéricos.
+ * Mantiene la configuración de balanza de 13 dígitos y lee códigos numéricos directos.
  */
 
-// Opcional: si un producto directo (harina, repuesto, etc.) tiene exactamente 13 dígitos numéricos
-// y no debe tratarse como balanza, agrégalo aquí para forzar lectura directa.
+// Si algún código de 13 dígitos pertenece a un producto normal y NO a balanza,
+// escríbelo aquí entre comillas para que nunca intente leerlo como sticker de balanza.
+// Ejemplo: const CODIGOS_DIRECTOS_13_DIGITOS = ["7861223808926"];
 const CODIGOS_DIRECTOS_13_DIGITOS = [];
 
 export function procesarCodigoBalanza(codigoBruto) {
     const texto = String(codigoBruto || "").trim();
-
-    console.log("🔍 Código leído por la pistola:", texto, "Longitud:", texto.length);
-
     const esNumerico = /^\d+$/.test(texto);
-
-    // Si es un código directo de 13 dígitos listado explícitamente, no se toma como balanza
     const forzarDirecto = CODIGOS_DIRECTOS_13_DIGITOS.includes(texto);
 
-    // 1. Configuración original de balanza (13 dígitos)
+    // 1. Etiqueta de balanza de 13 dígitos (estructura original)
     if (!forzarDirecto && texto.length === 13 && esNumerico) {
-        // Estructura: 3 dígitos prefijo (0-2) | 4 dígitos producto (3-6) | 5 dígitos peso (7-11) | 1 dígito control (12)
         const codigoProducto = texto.substring(3, 7);
         const valorPesoGramos = parseInt(texto.substring(7, 12), 10);
         const pesoKg = Number((valorPesoGramos / 1000).toFixed(3));
 
-        console.log("✅ Producto extraído:", codigoProducto, "| Peso calculado:", pesoKg, "kg");
-
         return {
-            tipo: "balanza",
             esBalanza: true,
             codigoProd: codigoProducto,
             cantidad: pesoKg
         };
     }
 
-    // 2. Código directo numérico (harina, repuesto, código corto/largo numérico, etc.)
+    // 2. Código numérico directo (harina, repuesto, código de barras normal, etc.)
     if (esNumerico && texto.length > 0) {
-        console.log("🔢 Código directo numérico detectado:", texto);
         return {
-            tipo: "directo",
             esBalanza: false,
             esCodigoDirecto: true,
             codigoProd: texto,
@@ -47,8 +37,7 @@ export function procesarCodigoBalanza(codigoBruto) {
         };
     }
 
-    console.log("❌ Se procesará como búsqueda normal.");
-    return { tipo: "normal", esBalanza: false, esCodigoDirecto: false };
+    return { esBalanza: false, esCodigoDirecto: false };
 }
 
 export function manejarEscaneoBalanza(texto, productosMaster, agregarCarritoConCantidad) {
@@ -67,13 +56,12 @@ export function manejarEscaneoBalanza(texto, productosMaster, agregarCarritoConC
         if (productoBalanza) {
             agregarCarritoConCantidad(productoBalanza.id, datos.cantidad);
         } else {
-            alert(`⚠️ El código de balanza [${datos.codigoProd}] extraído del sticker no está registrado en ningún producto.`);
+            alert(`⚠️ Código de balanza [${datos.codigoProd}] (peso: ${datos.cantidad} kg) no encontrado en productos.`);
         }
-
         return true;
     }
 
-    // Caso B: Código directo numérico (harina, repuesto, etc.)
+    // Caso B: Código numérico directo (código de barras de producto terminado)
     if (datos.esCodigoDirecto) {
         const codigoBuscado = datos.codigoProd.toLowerCase();
         const productoDirecto = listaProductos.find(p =>
@@ -86,8 +74,6 @@ export function manejarEscaneoBalanza(texto, productosMaster, agregarCarritoConC
             agregarCarritoConCantidad(productoDirecto.id, datos.cantidad);
             return true;
         }
-
-        // Si no coincide exacto en id/barras/sku, retorna false para que pos-core.js siga con su búsqueda normal
         return false;
     }
 
