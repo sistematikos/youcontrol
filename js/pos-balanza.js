@@ -3,7 +3,7 @@
  * Módulo de Lector de Balanza Inteligente y Códigos Directos (pos-balanza.js)
  */
 
-// Opcional: si un código de 13 dígitos es producto directo y quieres forzarlo siempre como directo
+// Opcional: pon aquí códigos de 13 dígitos de productos normales si quieres forzarlos siempre como directos
 const CODIGOS_DIRECTOS_13_DIGITOS = [];
 
 function buscarProductoExacto(codigo, productosMaster) {
@@ -25,7 +25,7 @@ export function procesarCodigoBalanza(codigoBruto, productosMaster = []) {
         return { esBalanza: false, esCodigoDirecto: false };
     }
 
-    // 1. Si coincide exacto con un producto (ej. 7861223808926 en barras, sku o id), es código directo
+    // Primero revisa si el código existe tal cual en algún producto (barras, sku o id)
     const coincideDirecto = buscarProductoExacto(texto, productosMaster);
     const forzarDirecto = CODIGOS_DIRECTOS_13_DIGITOS.includes(texto);
 
@@ -39,7 +39,7 @@ export function procesarCodigoBalanza(codigoBruto, productosMaster = []) {
         };
     }
 
-    // 2. Etiqueta de balanza de 13 dígitos (solo cuando no es producto directo)
+    // Si no coincide como producto directo y tiene 13 números, se trata como etiqueta de balanza
     const codigoProducto = texto.substring(3, 7);
     const valorPesoGramos = parseInt(texto.substring(7, 12), 10);
     const pesoKg = Number((valorPesoGramos / 1000).toFixed(3));
@@ -56,7 +56,6 @@ export function manejarEscaneoBalanza(texto, productosMaster, agregarCarritoConC
     const listaProductos = productosMaster || [];
     const datos = procesarCodigoBalanza(texto, listaProductos);
 
-    // Caso A: Etiqueta de balanza de 13 dígitos
     if (datos.esBalanza) {
         const productoBalanza = buscarProductoExacto(datos.codigoProd, listaProductos);
 
@@ -68,7 +67,6 @@ export function manejarEscaneoBalanza(texto, productosMaster, agregarCarritoConC
         return true;
     }
 
-    // Caso B: Código numérico directo (harina, repuesto, código de barras normal)
     if (datos.esCodigoDirecto) {
         const productoDirecto = datos.productoEncontrado || buscarProductoExacto(datos.codigoProd, listaProductos);
 
