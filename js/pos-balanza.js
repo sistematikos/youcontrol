@@ -1,57 +1,64 @@
 /**
  * YOU CONTROL - SISTEMATIKOS
  * Módulo de Lector de Balanza Inteligente y Códigos Directos (pos-balanza.js)
- * Mantiene la configuración de balanza de 13 dígitos y lee códigos numéricos directos.
  */
 
-// Si algún código de 13 dígitos pertenece a un producto normal y NO a balanza,
-// escríbelo aquí entre comillas para que nunca intente leerlo como sticker de balanza.
-// Ejemplo: const CODIGOS_DIRECTOS_13_DIGITOS = ["7861223808926"];
+// Opcional: si un código de 13 dígitos es producto directo y quieres forzarlo siempre como directo
 const CODIGOS_DIRECTOS_13_DIGITOS = [];
 
-export function procesarCodigoBalanza(codigoBruto) {
+function buscarProductoExacto(codigo, productosMaster) {
+    const buscado = String(codigo || "").trim().toLowerCase();
+    if (!buscado) return null;
+
+    return (productosMaster || []).find(p =>
+        (p.barras && String(p.barras).trim().toLowerCase() === buscado) ||
+        (p.sku && String(p.sku).trim().toLowerCase() === buscado) ||
+        (p.id && String(p.id).trim().toLowerCase() === buscado)
+    ) || null;
+}
+
+export function procesarCodigoBalanza(codigoBruto, productosMaster = []) {
     const texto = String(codigoBruto || "").trim();
     const esNumerico = /^\d+$/.test(texto);
-    const forzarDirecto = CODIGOS_DIRECTOS_13_DIGITOS.includes(texto);
 
-    // 1. Etiqueta de balanza de 13 dígitos (estructura original)
-    if (!forzarDirecto && texto.length === 13 && esNumerico) {
-        const codigoProducto = texto.substring(3, 7);
-        const valorPesoGramos = parseInt(texto.substring(7, 12), 10);
-        const pesoKg = Number((valorPesoGramos / 1000).toFixed(3));
-
-        return {
-            esBalanza: true,
-            codigoProd: codigoProducto,
-            cantidad: pesoKg
-        };
+    if (!esNumerico || texto.length === 0) {
+        return { esBalanza: false, esCodigoDirecto: false };
     }
 
-    // 2. Código numérico directo (harina, repuesto, código de barras normal, etc.)
-    if (esNumerico && texto.length > 0) {
+    // 1. Si coincide exacto con un producto (ej. 7861223808926 en barras, sku o id), es código directo
+    const coincideDirecto = buscarProductoExacto(texto, productosMaster);
+    const forzarDirecto = CODIGOS_DIRECTOS_13_DIGITOS.includes(texto);
+
+    if (coincideDirecto || forzarDirecto || texto.length !== 13) {
         return {
             esBalanza: false,
             esCodigoDirecto: true,
             codigoProd: texto,
-            cantidad: 1
+            cantidad: 1,
+            productoEncontrado: coincideDirecto
         };
     }
 
-    return { esBalanza: false, esCodigoDirecto: false };
+    // 2. Etiqueta de balanza de 13 dígitos (solo cuando no es producto directo)
+    const codigoProducto = texto.substring(3, 7);
+    const valorPesoGramos = parseInt(texto.substring(7, 12), 10);
+    const pesoKg = Number((valorPesoGramos / 1000).toFixed(3));
+
+    return {
+        esBalanza: true,
+        esCodigoDirecto: false,
+        codigoProd: codigoProducto,
+        cantidad: pesoKg
+    };
 }
 
 export function manejarEscaneoBalanza(texto, productosMaster, agregarCarritoConCantidad) {
-    const datos = procesarCodigoBalanza(texto);
     const listaProductos = productosMaster || [];
+    const datos = procesarCodigoBalanza(texto, listaProductos);
 
-    // Caso A: Etiqueta de balanza
+    // Caso A: Etiqueta de balanza de 13 dígitos
     if (datos.esBalanza) {
-        const codigoBuscado = datos.codigoProd.toLowerCase();
-        const productoBalanza = listaProductos.find(p =>
-            (p.id && String(p.id).toLowerCase() === codigoBuscado) ||
-            (p.barras && String(p.barras).toLowerCase() === codigoBuscado) ||
-            (p.sku && String(p.sku).toLowerCase() === codigoBuscado)
-        );
+        const productoBalanza = buscarProductoExacto(datos.codigoProd, listaProductos);
 
         if (productoBalanza) {
             agregarCarritoConCantidad(productoBalanza.id, datos.cantidad);
@@ -61,14 +68,9 @@ export function manejarEscaneoBalanza(texto, productosMaster, agregarCarritoConC
         return true;
     }
 
-    // Caso B: Código numérico directo (código de barras de producto terminado)
+    // Caso B: Código numérico directo (harina, repuesto, código de barras normal)
     if (datos.esCodigoDirecto) {
-        const codigoBuscado = datos.codigoProd.toLowerCase();
-        const productoDirecto = listaProductos.find(p =>
-            (p.id && String(p.id).toLowerCase() === codigoBuscado) ||
-            (p.barras && String(p.barras).toLowerCase() === codigoBuscado) ||
-            (p.sku && String(p.sku).toLowerCase() === codigoBuscado)
-        );
+        const productoDirecto = datos.productoEncontrado || buscarProductoExacto(datos.codigoProd, listaProductos);
 
         if (productoDirecto) {
             agregarCarritoConCantidad(productoDirecto.id, datos.cantidad);
