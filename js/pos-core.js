@@ -713,55 +713,70 @@ function initLogicaPagos() {
     });
 }
 
-window.actualizarCarritoUI = () => {
-    const contenedor = document.getElementById('lista-carrito');
-    if (!contenedor) return;
+/**
+ * YOU CONTROL - SISTEMATIKOS
+ * Módulo de Lector de Balanza Inteligente (pos-balanza.js)
+ * Soporta en modo fijo: etiquetas de balanza (EAN-13 con prefijo) + códigos de barras sencillos.
+ */
 
-    if (carrito.length === 0) {
-        window.itemCarritoSeleccionadoIndex = -1;
-        contenedor.innerHTML = `<div style="text-align:center; padding:20px; color:#64748b; font-size:13px;">El carrito está vacío</div>`;
-    } else {
-        if (window.itemCarritoSeleccionadoIndex < 0 || window.itemCarritoSeleccionadoIndex >= carrito.length) {
-            window.itemCarritoSeleccionadoIndex = carrito.length - 1;
-        }
+// Ajusta aquí los prefijos reales de tu balanza (ej. "20" a "29", o un prefijo específico)
+const PREFIJOS_BALANZA = ["20", "21", "22", "23", "24", "25", "26", "27", "28", "29"];
 
-        contenedor.innerHTML = carrito.map((item, index) => {
-            const precioUnitUSD = item.precio || 0;
-            const subtotalUSD = item.cantidad * precioUnitUSD;
-            const subtotalBs = subtotalUSD * tasaActual;
-            const esSeleccionado = index === window.itemCarritoSeleccionadoIndex;
+export function procesarCodigoBalanza(codigoBruto) {
+    const texto = String(codigoBruto || "").trim();
 
-            return `
-                <div onclick="window.seleccionarItemCarrito(${index})" 
-                     style="display: flex; justify-content: space-between; align-items: center; 
-                            background: ${esSeleccionado ? '#eff6ff' : '#fdfdfd'}; 
-                            border: 2px solid ${esSeleccionado ? '#006aff' : '#e2e8f0'}; 
-                            padding: 8px 12px; border-radius: 6px; font-size: 13px; gap: 15px; margin-bottom: 6px; cursor: pointer; transition: all 0.15s ease;">
-                    <div style="display: flex; align-items: center; gap: 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; flex: 1;">
-                        <span style="background: ${esSeleccionado ? '#006aff' : '#e2e8f0'}; color: ${esSeleccionado ? 'white' : '#1e293b'}; padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 11px;">${item.cantidad}x</span>
-                        <strong style="color: #1e293b; overflow: hidden; text-overflow: ellipsis;" title="${item.nombre}">${item.nombre}</strong>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 15px; white-space: nowrap;">
-                        <span style="color: #64748b; font-size: 12px;">($${precioUnitUSD.toFixed(2)} c/u)</span>
-                        <div style="text-align: right; display: flex; flex-direction: column; line-height: 1.2;">
-                            <strong style="color: #006aff; font-size: 13px;">$ ${subtotalUSD.toFixed(2)}</strong>
-                            <small style="color: #64748b; font-size: 11px; font-weight: 600;">${subtotalBs.toLocaleString('es-VE', {minimumFractionDigits: 2, maximumFractionDigits: 2})} Bs.</small>
-                        </div>
-                        <button onclick="event.stopPropagation(); window.eliminarItemCarrito(${index});" style="background: transparent; border: none; color: #ef4444; cursor: pointer; padding: 4px;" title="Eliminar este ítem">
-                            <i class="fas fa-trash-alt"></i>
-                        </button>
-                    </div>
-                </div>
-            `;
-        }).join('');
+    // Solo etiquetas numéricas de 13 dígitos
+    if (!/^\d{13}$/.test(texto)) {
+        return { esBalanza: false };
     }
 
-    const totalUSD = carrito.reduce((sum, item) => sum + (item.cantidad * (item.precio || 0)), 0);
-    window.totalVentaUSD = totalUSD;
-    if(document.getElementById('total-usd')) document.getElementById('total-usd').innerText = `$ ${totalUSD.toFixed(2)}`;
-    const totalBs = totalUSD * tasaActual;
-    if(document.getElementById('total-bs')) document.getElementById('total-bs').innerText = `${totalBs.toLocaleString('es-VE', {minimumFractionDigits: 2})} Bs.`;
-};
+    // Verificar si coincide con algún prefijo configurado de balanza.
+    // Si no coincide, se devuelve false para tratarse como código de barras sencillo (ej. EAN-13 normal).
+    const prefijoCoincidente = PREFIJOS_BALANZA.find(pref => texto.startsWith(pref));
+    if (!prefijoCoincidente) {
+        return { esBalanza: false };
+    }
+
+    // Estructura: prefijo (2-3 dígitos) | código producto (4 dígitos: índices 3..7) | peso en gramos (5 dígitos: índices 7..12) | dígito control (12)
+    const codigoProducto = texto.substring(3, 7);
+    const valorPesoGramos = parseInt(texto.substring(7, 12), 10);
+
+    if (Number.isNaN(valorPesoGramos) || valorPesoGramos <= 0) {
+        return { esBalanza: false };
+    }
+
+    const pesoKg = Number((valorPesoGramos / 1000).toFixed(3));
+
+    return {
+        esBalanza: true,
+        prefijo: prefijoCoincidente,
+        codigoProd: codigoProducto,
+        cantidad: pesoKg
+    };
+}
+
+export function manejarEscaneoBalanza(texto, productosMaster, agregarCarritoConCantidad) {
+    const datosBalanza = procesarCodigoBalanza(texto);
+    if (!datosBalanza.esBalanza) {
+        return false;
+    }
+
+    const codigoBuscado = datosBalanza.codigoProd.toLowerCase();
+
+    const productoBalanza = (productosMaster || []).find(p =>
+        (p.id && String(p.id).toLowerCase() === codigoBuscado) ||
+        (p.barras && String(p.barras).toLowerCase() === codigoBuscado) ||
+        (p.sku && String(p.sku).toLowerCase() === codigoBuscado)
+    );
+
+    if (productoBalanza) {
+        agregarCarritoConCantidad(productoBalanza.id, datosBalanza.cantidad);
+    } else {
+        alert(`⚠️ Código de balanza [${datosBalanza.codigoProd}] (peso: ${datosBalanza.cantidad} kg) no encontrado en productos.`);
+    }
+
+    return true;
+}
 
 window.seleccionarItemCarrito = (index) => {
     window.itemCarritoSeleccionadoIndex = index;
