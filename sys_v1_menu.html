@@ -390,12 +390,19 @@
 
     <script>
     (function() {
+        const params = new URLSearchParams(window.location.search);
+        const empresaParam = (params.get('empresa') || '').trim();
+        if (empresaParam) {
+            localStorage.setItem('youcontrol_empresa_id', empresaParam);
+        }
+
         const ultimaCarga = sessionStorage.getItem('menu_recargado');
         const ahora = Date.now();
         if (!ultimaCarga || (ahora - Number(ultimaCarga) > 2000)) {
             sessionStorage.setItem('menu_recargado', ahora.toString());
             if (window.location.search.indexOf('nocache') === -1) {
-                window.location.replace(window.location.pathname + '?nocache=' + ahora);
+                const separador = window.location.search ? '&' : '?';
+                window.location.replace(window.location.pathname + window.location.search + separador + 'nocache=' + ahora);
             }
         }
     })();
@@ -542,6 +549,19 @@
 
     <!-- LÓGICA DE FIREBASE Y MENÚ MÓVIL INTERACTIVO -->
     <script>
+        function obtenerEmpresaIdGuardada() {
+            const params = new URLSearchParams(window.location.search);
+            const fromUrl = (params.get('empresa') || '').trim();
+            const fromLocal = (localStorage.getItem('youcontrol_empresa_id') || '').trim();
+            const fromSession = (sessionStorage.getItem('youcontrol_empresa_id') || '').trim();
+            const id = fromLocal || fromSession || fromUrl;
+            if (id) {
+                localStorage.setItem('youcontrol_empresa_id', id);
+                sessionStorage.setItem('youcontrol_empresa_id', id);
+            }
+            return id;
+        }
+
         function aplicarPermisosMenu() {
             const usuarioNombre = (localStorage.getItem('youcontrol_usuario_nombre') || 'Administrador').trim();
             const rol = (localStorage.getItem('youcontrol_usuario_rol') || 'admin').toLowerCase().trim();
@@ -594,7 +614,7 @@
 
         // Generar el link completo del catálogo del usuario y configurar el botón copiar
         function inicializarLinkCatalogo() {
-            const empresaID = (localStorage.getItem('youcontrol_empresa_id') || '').trim();
+            const empresaID = obtenerEmpresaIdGuardada();
             const inputLink = document.getElementById('inputLinkCatalogo');
             const btnCopiar = document.getElementById('btnCopiarCatalogo');
             const btnAbrir = document.getElementById('btnAbrirCatalogoCard');
@@ -725,7 +745,7 @@
         });
 
         document.getElementById('btnConfirmarUsuario')?.addEventListener('click', () => {
-            const empresaID = (localStorage.getItem('youcontrol_empresa_id') || '').trim();
+            const empresaID = obtenerEmpresaIdGuardada();
             const select = document.getElementById('selectUsuarioLogin');
             const inputPin = document.getElementById('inputPinLogin');
             const errorEl = document.getElementById('errorLoginUsuario');
@@ -758,12 +778,13 @@
         });
 
         async function cargarDatosEmpresa() {
-            const empresaID = (localStorage.getItem('youcontrol_empresa_id') || '').trim();
+            const empresaID = obtenerEmpresaIdGuardada();
             const lblNombre = document.getElementById('lblNombreEmpresa');
             const lblRif = document.getElementById('lblRifEmpresa');
             const lblDir = document.getElementById('lblDirEmpresa');
 
             if (!empresaID) {
+                console.warn("No se encontró youcontrol_empresa_id en localStorage, sessionStorage ni URL.");
                 lblNombre.innerHTML = `<i class="fas fa-triangle-exclamation text-amber-500"></i> Sesión no iniciada`;
                 setTimeout(() => {
                     window.location.href = "index.html";
@@ -784,8 +805,10 @@
                     lblDir.innerHTML = `<i class="fas fa-map-marker-alt text-sky-500"></i> ${d.direccion || 'N/A'}`;
                     await verificarUsuariosEmpresa(empresaID);
                 } else {
+                    console.warn("No existe el documento en empresas_config para:", empresaID);
                     lblNombre.innerHTML = `<i class="fas fa-triangle-exclamation text-red-500"></i> Empresa no encontrada`;
                     localStorage.removeItem('youcontrol_empresa_id');
+                    sessionStorage.removeItem('youcontrol_empresa_id');
                     setTimeout(() => {
                         window.location.href = "index.html";
                     }, 2000);
@@ -800,7 +823,7 @@
 
         document.getElementById('btn-catalogo').addEventListener('click', (e) => {
             e.preventDefault();
-            const id = (localStorage.getItem('youcontrol_empresa_id') || '').trim();
+            const id = obtenerEmpresaIdGuardada();
             if (id) {
                 window.open(`node_v2_505.html?empresa=${id}`, '_blank');
             } else {
