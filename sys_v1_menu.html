@@ -106,10 +106,7 @@
         .empresa-info h3 i { color: var(--accent-blue); font-size: 1rem; }
         .empresa-meta { display: flex; gap: 20px; font-size: 0.85rem; color: var(--text-muted); flex-wrap: wrap; }
         .empresa-meta span { display: flex; align-items: center; gap: 6px; }
-        .empresa-badges { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .empresa-badge { background: #E0F2FE; color: #0369A1; padding: 6px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
-        .perfil-badge { background: #EEF2FF; color: #1E40AF; padding: 6px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
-        .perfil-badge.general { background: #F1F5F9; color: #334155; }
 
         /* TARJETA DE CATÁLOGO DIGITAL PARA COPIAR LINK */
         .catalogo-card {
@@ -351,12 +348,7 @@
                     </ul>
                 </li>
                 <li class="nav-item">
-                    <a href="#" class="nav-link"><i class="fas fa-cog"></i> Configuración <i class="fas fa-chevron-down" style="font-size: 0.6rem;"></i></a>
-                    <ul class="dropdown-menu">
-                        <li class="dropdown-item"><a href="sys_config.html"><i class="fas fa-sliders"></i> Panel Configuración</a></li>
-                        <li class="dropdown-item" data-restringido-general="true"><a href="config_tickera.html"><i class="fas fa-print"></i> Configurar Tickera</a></li>
-                        <li class="dropdown-item" data-restringido-general="true"><a href="sys_config_perfil.html"><i class="fas fa-users-gear"></i> Perfiles</a></li>
-                    </ul>
+                    <a href="sys_config.html" class="nav-link"><i class="fas fa-cog"></i> Configuración</a>
                 </li>
             </ul>
         </div>
@@ -374,10 +366,7 @@
                     <span id="lblDirEmpresa"><i class="fas fa-map-marker-alt text-sky-500"></i> Dirección: Cargando...</span>
                 </div>
             </div>
-            <div class="empresa-badges">
-                <span class="perfil-badge" id="badgePerfilUsuario">
-                    <i class="fas fa-user-shield"></i> <span id="lblUsuarioPerfil">Administrador (ADMIN)</span>
-                </span>
+            <div>
                 <span class="empresa-badge"><i class="fas fa-circle text-emerald-500" style="font-size: 0.5rem;"></i> Sistema Activo</span>
             </div>
         </div>
@@ -421,29 +410,6 @@
 
     <!-- LÓGICA DE FIREBASE Y MENÚ MÓVIL INTERACTIVO -->
     <script>
-        function aplicarPermisosMenu() {
-            const usuarioNombre = (localStorage.getItem('youcontrol_usuario_nombre') || 'Administrador').trim();
-            const rol = (localStorage.getItem('youcontrol_usuario_rol') || 'admin').toLowerCase().trim();
-
-            const badge = document.getElementById('badgePerfilUsuario');
-            const lbl = document.getElementById('lblUsuarioPerfil');
-            if (lbl) {
-                lbl.textContent = `${usuarioNombre} (${rol.toUpperCase()})`;
-            }
-            if (badge) {
-                badge.classList.toggle('general', rol !== 'admin');
-            }
-
-            // Solo oculta Configurar Tickera y Perfiles para el perfil "general"
-            if (rol !== 'admin') {
-                document.querySelectorAll('[data-restringido-general="true"]').forEach(el => {
-                    el.style.display = 'none';
-                });
-            }
-        }
-
-        aplicarPermisosMenu();
-
         // Funcionalidad para abrir/cerrar menú hamburguesa y submenús en dispositivos móviles
         const menuToggleBtn = document.getElementById('menuToggleBtn');
         const navMenu = document.getElementById('navMenu');
