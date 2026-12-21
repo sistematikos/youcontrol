@@ -110,22 +110,6 @@
         .empresa-badge { background: #E0F2FE; color: #0369A1; padding: 6px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
         .perfil-badge { background: #EEF2FF; color: #1E40AF; padding: 6px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
         .perfil-badge.general { background: #F1F5F9; color: #334155; }
-        .btn-cambiar-usuario {
-            background: #FFFFFF;
-            color: var(--primary-dark);
-            border: 1px solid var(--border-color);
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 0.74rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            font-family: 'Poppins', sans-serif;
-            transition: all 0.2s ease;
-        }
-        .btn-cambiar-usuario:hover { background: #F8FAFC; border-color: var(--accent-blue); color: var(--accent-blue); }
 
         /* TARJETA DE CATÁLOGO DIGITAL PARA COPIAR LINK */
         .catalogo-card {
@@ -268,84 +252,6 @@
             border-radius: 8px;
         }
 
-        /* MODAL LOGIN DE USUARIO Y PIN */
-        .login-usuario-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 42, 84, 0.72);
-            backdrop-filter: blur(4px);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 3000;
-            padding: 16px;
-        }
-        .login-usuario-backdrop.active { display: flex; }
-        .login-usuario-card {
-            background: #FFFFFF;
-            width: 100%;
-            max-width: 440px;
-            border-radius: 18px;
-            padding: 26px;
-            box-shadow: 0 24px 45px rgba(0,0,0,0.25);
-            border: 1px solid var(--border-color);
-        }
-        .login-usuario-card h3 {
-            margin: 0 0 6px 0;
-            font-size: 1.15rem;
-            color: var(--primary-dark);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .login-usuario-card p {
-            margin: 0 0 18px 0;
-            font-size: 0.82rem;
-            color: var(--text-muted);
-        }
-        .login-field { margin-bottom: 14px; }
-        .login-field label {
-            display: block;
-            font-size: 0.78rem;
-            font-weight: 600;
-            color: var(--text-dark);
-            margin-bottom: 5px;
-        }
-        .login-field select, .login-field input {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            font-family: 'Poppins', sans-serif;
-            font-size: 0.88rem;
-            box-sizing: border-box;
-            outline: none;
-        }
-        .login-field select:focus, .login-field input:focus {
-            border-color: var(--accent-blue);
-        }
-        .login-error {
-            color: #DC2626;
-            font-size: 0.78rem;
-            font-weight: 600;
-            min-height: 18px;
-            margin-bottom: 10px;
-        }
-        .btn-ingresar-usuario {
-            width: 100%;
-            background: var(--primary-dark);
-            color: #FFFFFF;
-            border: none;
-            padding: 12px;
-            border-radius: 10px;
-            font-weight: 700;
-            font-size: 0.9rem;
-            cursor: pointer;
-            font-family: 'Poppins', sans-serif;
-            transition: background 0.2s ease;
-        }
-        .btn-ingresar-usuario:hover { background: var(--accent-blue); }
-
         /* MEDIA QUERIES PARA ADAPTACIÓN MÓVIL */
         @media (max-width: 768px) {
             .menu-toggle { display: block; }
@@ -390,49 +296,18 @@
 
     <script>
     (function() {
-        const params = new URLSearchParams(window.location.search);
-        const empresaUrl = (params.get('empresa') || '').trim();
-        if (empresaUrl) {
-            localStorage.setItem('youcontrol_empresa_id', empresaUrl);
-        }
-
         const ultimaCarga = sessionStorage.getItem('menu_recargado');
         const ahora = Date.now();
         if (!ultimaCarga || (ahora - Number(ultimaCarga) > 2000)) {
             sessionStorage.setItem('menu_recargado', ahora.toString());
             if (window.location.search.indexOf('nocache') === -1) {
-                const sep = window.location.search ? '&' : '?';
-                window.location.replace(window.location.pathname + window.location.search + sep + 'nocache=' + ahora);
+                window.location.replace(window.location.pathname + '?nocache=' + ahora);
             }
         }
     })();
     </script>
 </head>
 <body oncontextmenu="return false">
-
-    <!-- MODAL SELECCIÓN DE USUARIO Y PIN -->
-    <div id="modalLoginUsuario" class="login-usuario-backdrop">
-        <div class="login-usuario-card">
-            <h3><i class="fas fa-user-lock" style="color: var(--accent-blue);"></i> Seleccionar Usuario</h3>
-            <p>Elige tu usuario registrado para ingresar al sistema con tu perfil asignado.</p>
-
-            <div class="login-field">
-                <label for="selectUsuarioLogin">Usuario</label>
-                <select id="selectUsuarioLogin"></select>
-            </div>
-
-            <div id="grupoPinLogin" class="login-field" style="display: none;">
-                <label for="inputPinLogin">PIN de acceso</label>
-                <input type="password" id="inputPinLogin" placeholder="Ingresa tu PIN" autocomplete="off">
-            </div>
-
-            <div id="errorLoginUsuario" class="login-error"></div>
-
-            <button type="button" id="btnConfirmarUsuario" class="btn-ingresar-usuario">
-                <i class="fas fa-right-to-bracket"></i> Ingresar al Menú
-            </button>
-        </div>
-    </div>
 
     <!-- BARRA SUPERIOR CON MENÚS DESPLEGABLES Y HAMBURGUESA -->
     <nav class="navbar-sistema">
@@ -503,9 +378,6 @@
                 <span class="perfil-badge" id="badgePerfilUsuario">
                     <i class="fas fa-user-shield"></i> <span id="lblUsuarioPerfil">Administrador (ADMIN)</span>
                 </span>
-                <button type="button" id="btnCambiarUsuario" class="btn-cambiar-usuario" style="display: none;">
-                    <i class="fas fa-repeat"></i> Cambiar
-                </button>
                 <span class="empresa-badge"><i class="fas fa-circle text-emerald-500" style="font-size: 0.5rem;"></i> Sistema Activo</span>
             </div>
         </div>
@@ -574,6 +446,7 @@
             }
         }
 
+        window.aplicarPermisosMenu = aplicarPermisosMenu;
         aplicarPermisosMenu();
 
         // Funcionalidad para abrir/cerrar menú hamburguesa y submenús en dispositivos móviles
@@ -641,130 +514,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getFirestore, doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-
-        const defaultConfig = {
-            apiKey: "AIzaSyAMkpj9tFps526mL6hO-ciePWrTdx_NK9Q", 
-            authDomain: "youcontrol-1d60a.firebaseapp.com",
-            projectId: "youcontrol-1d60a",
-            storageBucket: "youcontrol-1d60a.firebasestorage.app",
-            messagingSenderId: "812100760013",
-            appId: "1:812100760013:web:7574906aa285555faf5484"
-        };
-
-        let usuariosActivosEmpresa = [];
-
-        function actualizarCampoPinLogin() {
-            const select = document.getElementById('selectUsuarioLogin');
-            const grupoPin = document.getElementById('grupoPinLogin');
-            const inputPin = document.getElementById('inputPinLogin');
-            const errorEl = document.getElementById('errorLoginUsuario');
-            if (!select || !grupoPin) return;
-
-            const usuario = usuariosActivosEmpresa.find(u => u.id === select.value);
-            if (errorEl) errorEl.textContent = '';
-            if (inputPin) inputPin.value = '';
-
-            if (usuario && String(usuario.pin || '').trim() !== '') {
-                grupoPin.style.display = 'block';
-                setTimeout(() => inputPin?.focus(), 50);
-            } else {
-                grupoPin.style.display = 'none';
-            }
-        }
-
-        function abrirModalLoginUsuario() {
-            if (!usuariosActivosEmpresa.length) return;
-            const modal = document.getElementById('modalLoginUsuario');
-            const select = document.getElementById('selectUsuarioLogin');
-            const usuarioGuardado = localStorage.getItem('youcontrol_usuario_id') || '';
-
-            select.innerHTML = usuariosActivosEmpresa.map(u => {
-                const nombre = u.nombre || u.id;
-                const rol = (u.rol || 'general').toUpperCase();
-                return `<option value="${u.id}">${nombre} (${rol})</option>`;
-            }).join('');
-
-            if (usuarioGuardado && usuariosActivosEmpresa.some(u => u.id === usuarioGuardado)) {
-                select.value = usuarioGuardado;
-            }
-
-            actualizarCampoPinLogin();
-            const err = document.getElementById('errorLoginUsuario');
-            if (err) err.textContent = '';
-            if (modal) modal.classList.add('active');
-        }
-
-        function cerrarModalLoginUsuario() {
-            const modal = document.getElementById('modalLoginUsuario');
-            if (modal) modal.classList.remove('active');
-        }
-
-        async function verificarUsuariosEmpresa(empresaID) {
-            const btnCambiar = document.getElementById('btnCambiarUsuario');
-            try {
-                const modConfig = await import('./js/firebase-config.js');
-                if (!modConfig?.db) return;
-
-                const snapUsuarios = await getDocs(collection(modConfig.db, "usuarios", empresaID, "usuarios"));
-                const todos = snapUsuarios.docs.map(d => ({ id: d.id, ...d.data() }));
-                usuariosActivosEmpresa = todos.filter(u => u.activo !== false);
-
-                if (usuariosActivosEmpresa.length === 0) {
-                    if (btnCambiar) btnCambiar.style.display = 'none';
-                    if (!localStorage.getItem('youcontrol_usuario_rol')) {
-                        localStorage.setItem('youcontrol_usuario_nombre', 'Administrador');
-                        localStorage.setItem('youcontrol_usuario_rol', 'admin');
-                        aplicarPermisosMenu();
-                    }
-                    return;
-                }
-
-                if (btnCambiar) btnCambiar.style.display = 'inline-flex';
-                abrirModalLoginUsuario();
-            } catch (err) {
-                console.warn("No se pudieron consultar usuarios de la empresa:", err);
-            }
-        }
-
-        document.getElementById('selectUsuarioLogin')?.addEventListener('change', actualizarCampoPinLogin);
-
-        document.getElementById('btnCambiarUsuario')?.addEventListener('click', () => {
-            abrirModalLoginUsuario();
-        });
-
-        document.getElementById('btnConfirmarUsuario')?.addEventListener('click', () => {
-            const empresaID = (localStorage.getItem('youcontrol_empresa_id') || '').trim();
-            const select = document.getElementById('selectUsuarioLogin');
-            const inputPin = document.getElementById('inputPinLogin');
-            const errorEl = document.getElementById('errorLoginUsuario');
-
-            const usuario = usuariosActivosEmpresa.find(u => u.id === select?.value);
-            if (!usuario) {
-                if (errorEl) errorEl.textContent = 'Selecciona un usuario válido.';
-                return;
-            }
-
-            const pinRequerido = String(usuario.pin || '').trim();
-            const pinIngresado = String(inputPin?.value || '').trim();
-
-            if (pinRequerido && pinIngresado !== pinRequerido) {
-                if (errorEl) errorEl.textContent = 'PIN incorrecto. Intenta nuevamente.';
-                inputPin?.focus();
-                return;
-            }
-
-            const nombreMostrar = usuario.nombre || usuario.id;
-            const rolNormalizado = (usuario.rol || 'general').toLowerCase().trim();
-
-            localStorage.setItem('youcontrol_usuario_id', usuario.id);
-            localStorage.setItem('youcontrol_usuario_nombre', nombreMostrar);
-            localStorage.setItem('youcontrol_usuario_rol', rolNormalizado);
-            sessionStorage.setItem('youcontrol_usuario_validado_empresa', empresaID);
-
-            aplicarPermisosMenu();
-            cerrarModalLoginUsuario();
-        });
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         async function cargarDatosEmpresa() {
             const empresaID = (localStorage.getItem('youcontrol_empresa_id') || '').trim();
@@ -781,6 +531,14 @@
             }
 
             try {
+                const defaultConfig = {
+                    apiKey: "AIzaSyAMkpj9tFps526mL6hO-ciePWrTdx_NK9Q", 
+                    authDomain: "youcontrol-1d60a.firebaseapp.com",
+                    projectId: "youcontrol-1d60a",
+                    storageBucket: "youcontrol-1d60a.firebasestorage.app",
+                    messagingSenderId: "812100760013",
+                    appId: "1:812100760013:web:7574906aa285555faf5484"
+                };
                 const masterApp = initializeApp(defaultConfig, "master_menu_app_" + Math.random());
                 const dbMaster = getFirestore(masterApp);
 
@@ -791,7 +549,13 @@
                     lblNombre.innerHTML = `<i class="fas fa-building"></i> ${d.nombre || 'N/A'}`;
                     lblRif.innerHTML = `<i class="fas fa-id-card text-sky-500"></i> RIF: ${d.rif || 'N/A'}`;
                     lblDir.innerHTML = `<i class="fas fa-map-marker-alt text-sky-500"></i> ${d.direccion || 'N/A'}`;
-                    await verificarUsuariosEmpresa(empresaID);
+
+                    try {
+                        const { iniciarLoginUsuarioSeparado } = await import('./js/login-usuario.js');
+                        await iniciarLoginUsuarioSeparado(empresaID);
+                    } catch (errLogin) {
+                        console.warn("Módulo de login de usuario no disponible:", errLogin);
+                    }
                 } else {
                     lblNombre.innerHTML = `<i class="fas fa-triangle-exclamation text-red-500"></i> Empresa no encontrada`;
                     localStorage.removeItem('youcontrol_empresa_id');
