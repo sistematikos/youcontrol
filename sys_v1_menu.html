@@ -633,8 +633,18 @@
     </script>
 
     <script type="module">
-        import { db } from './js/firebase-config.js';
-        import { doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { db as dbUsuarios } from './js/firebase-config.js';
+
+        const defaultConfig = {
+            apiKey: "AIzaSyAMkpj9tFps526mL6hO-ciePWrTdx_NK9Q", 
+            authDomain: "youcontrol-1d60a.firebaseapp.com",
+            projectId: "youcontrol-1d60a",
+            storageBucket: "youcontrol-1d60a.firebasestorage.app",
+            messagingSenderId: "812100760013",
+            appId: "1:812100760013:web:7574906aa285555faf5484"
+        };
 
         let usuariosActivosEmpresa = [];
 
@@ -687,7 +697,7 @@
         async function verificarUsuariosEmpresa(empresaID) {
             const btnCambiar = document.getElementById('btnCambiarUsuario');
             try {
-                const snapUsuarios = await getDocs(collection(db, "usuarios", empresaID, "usuarios"));
+                const snapUsuarios = await getDocs(collection(dbUsuarios, "usuarios", empresaID, "usuarios"));
                 const todos = snapUsuarios.docs.map(d => ({ id: d.id, ...d.data() }));
                 usuariosActivosEmpresa = todos.filter(u => u.activo !== false);
 
@@ -762,7 +772,10 @@
             }
 
             try {
-                const docSnap = await getDoc(doc(db, "empresas_config", empresaID));
+                const masterApp = initializeApp(defaultConfig, "master_menu_app_" + Math.random());
+                const dbMaster = getFirestore(masterApp);
+
+                const docSnap = await getDoc(doc(dbMaster, "empresas_config", empresaID));
                 
                 if (docSnap.exists()) {
                     const d = docSnap.data();
@@ -778,7 +791,7 @@
                     }, 2000);
                 }
             } catch (e) { 
-                console.error("Error consultando Firestore:", e);
+                console.error("Error consultando Firestore maestro:", e);
                 lblNombre.innerHTML = `<i class="fas fa-triangle-exclamation text-red-500"></i> Error de conexión con el servidor`; 
             }
         }
