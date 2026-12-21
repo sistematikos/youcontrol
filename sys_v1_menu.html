@@ -633,17 +633,8 @@
     </script>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getFirestore, doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-
-        const defaultConfig = {
-            apiKey: "AIzaSyAMkpj9tFps526mL6hO-ciePWrTdx_NK9Q", 
-            authDomain: "youcontrol-1d60a.firebaseapp.com",
-            projectId: "youcontrol-1d60a",
-            storageBucket: "youcontrol-1d60a.firebasestorage.app",
-            messagingSenderId: "812100760013",
-            appId: "1:812100760013:web:7574906aa285555faf5484"
-        };
+        import { db } from './js/firebase-config.js';
+        import { doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         let usuariosActivosEmpresa = [];
 
@@ -666,7 +657,7 @@
             }
         }
 
-        function abrirModalLoginUsuario(forzar = false) {
+        function abrirModalLoginUsuario() {
             if (!usuariosActivosEmpresa.length) return;
             const modal = document.getElementById('modalLoginUsuario');
             const select = document.getElementById('selectUsuarioLogin');
@@ -683,11 +674,9 @@
             }
 
             actualizarCampoPinLogin();
+            const err = document.getElementById('errorLoginUsuario');
+            if (err) err.textContent = '';
             if (modal) modal.classList.add('active');
-            if (forzar) {
-                const err = document.getElementById('errorLoginUsuario');
-                if (err) err.textContent = '';
-            }
         }
 
         function cerrarModalLoginUsuario() {
@@ -695,10 +684,10 @@
             if (modal) modal.classList.remove('active');
         }
 
-        async function verificarUsuariosEmpresa(dbMaster, empresaID) {
+        async function verificarUsuariosEmpresa(empresaID) {
             const btnCambiar = document.getElementById('btnCambiarUsuario');
             try {
-                const snapUsuarios = await getDocs(collection(dbMaster, "usuarios", empresaID, "usuarios"));
+                const snapUsuarios = await getDocs(collection(db, "usuarios", empresaID, "usuarios"));
                 const todos = snapUsuarios.docs.map(d => ({ id: d.id, ...d.data() }));
                 usuariosActivosEmpresa = todos.filter(u => u.activo !== false);
 
@@ -713,19 +702,7 @@
                 }
 
                 if (btnCambiar) btnCambiar.style.display = 'inline-flex';
-
-                const sesionUsuarioValidada = sessionStorage.getItem('youcontrol_usuario_validado_empresa');
-                const usuarioActualId = localStorage.getItem('youcontrol_usuario_id');
-                const existeActual = usuariosActivosEmpresa.some(u => u.id === usuarioActualId);
-
-                if (sesionUsuarioValidada !== empresaID || !existeActual) {
-                    abrirModalLoginUsuario(true);
-                } else {
-                    const uActual = usuariosActivosEmpresa.find(u => u.id === usuarioActualId);
-                    localStorage.setItem('youcontrol_usuario_nombre', uActual.nombre || uActual.id);
-                    localStorage.setItem('youcontrol_usuario_rol', (uActual.rol || 'general').toLowerCase());
-                    aplicarPermisosMenu();
-                }
+                abrirModalLoginUsuario();
             } catch (err) {
                 console.warn("No se pudieron consultar usuarios de la empresa:", err);
             }
@@ -734,7 +711,7 @@
         document.getElementById('selectUsuarioLogin')?.addEventListener('change', actualizarCampoPinLogin);
 
         document.getElementById('btnCambiarUsuario')?.addEventListener('click', () => {
-            abrirModalLoginUsuario(false);
+            abrirModalLoginUsuario();
         });
 
         document.getElementById('btnConfirmarUsuario')?.addEventListener('click', () => {
@@ -785,17 +762,14 @@
             }
 
             try {
-                const masterApp = initializeApp(defaultConfig, "master_menu_app_" + Math.random());
-                const dbMaster = getFirestore(masterApp);
-
-                const docSnap = await getDoc(doc(dbMaster, "empresas_config", empresaID));
+                const docSnap = await getDoc(doc(db, "empresas_config", empresaID));
                 
                 if (docSnap.exists()) {
                     const d = docSnap.data();
                     lblNombre.innerHTML = `<i class="fas fa-building"></i> ${d.nombre || 'N/A'}`;
                     lblRif.innerHTML = `<i class="fas fa-id-card text-sky-500"></i> RIF: ${d.rif || 'N/A'}`;
                     lblDir.innerHTML = `<i class="fas fa-map-marker-alt text-sky-500"></i> ${d.direccion || 'N/A'}`;
-                    await verificarUsuariosEmpresa(dbMaster, empresaID);
+                    await verificarUsuariosEmpresa(empresaID);
                 } else {
                     lblNombre.innerHTML = `<i class="fas fa-triangle-exclamation text-red-500"></i> Empresa no encontrada`;
                     localStorage.removeItem('youcontrol_empresa_id');
@@ -804,7 +778,7 @@
                     }, 2000);
                 }
             } catch (e) { 
-                console.error("Error consultando Firestore maestro:", e);
+                console.error("Error consultando Firestore:", e);
                 lblNombre.innerHTML = `<i class="fas fa-triangle-exclamation text-red-500"></i> Error de conexión con el servidor`; 
             }
         }
